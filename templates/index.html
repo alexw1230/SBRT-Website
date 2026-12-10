@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab Status</title>
+  <style>
+    body { font-family: sans-serif; background: #111; color: white; margin: 0; padding: 20px; }
+    .light { display: flex; align-items: center; justify-content: center; border-radius: 10px;
+             font-weight: bold; text-align: center; background: #555; transition: background 0.3s; }
+    .light.on { background: #2e7d32; }
+    #main { height: 150px; font-size: 3em; margin-bottom: 20px; background: #c62828; }
+    #main.on { background: #2e7d32; }
+    #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 15px; }
+    #grid .light { height: 100px; font-size: 1.5em; }
+  </style>
+</head>
+<body>
+  <div id="main" class="light">LAB CLOSED</div>
+  <div id="grid">
+    {% for name in names %}<div class="light">{{ name }}</div>{% endfor %}
+  </div>
+  <script>
+    const main = document.getElementById("main");
+    const lights = document.querySelectorAll("#grid .light");
+
+    new EventSource("/stream").onmessage = (e) => {
+      const state = JSON.parse(e.data);
+      main.classList.toggle("on", state[0] === 1);
+      main.textContent = state[0] === 1 ? "LAB OPEN" : "LAB CLOSED";
+      lights.forEach((light, i) => {
+        light.classList.toggle("on", state[i + 1] === 1);
+      });
+    };
+  </script>
+</body>
+</html>
